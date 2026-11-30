@@ -446,6 +446,25 @@ function ui_log (text) {
 // measure how long init takes
 init_t0 = performance.now();
 
+// detect light theme
+// (do this as early as possible to minimize time dark theme is displayed
+// before it switches)
+light_mode_enabled=false;
+if (window.matchMedia) {
+    if(window.matchMedia('(prefers-color-scheme: light)').matches){
+        // too early to call light theme, do this manually
+        light_mode_enabled=true;
+        e = document.createElement("link");
+        e.setAttribute("href", "light.css");
+        e.setAttribute("rel", "stylesheet");
+        e.setAttribute("id", "light_css");
+        document.head.appendChild(e);
+    }
+} else {
+    console.log("Media-Queries are not supported, can't detect device theme");
+}
+
+
 // POST-INIT
 document.addEventListener('DOMContentLoaded', async function () {
     // if reload, disable input
@@ -468,9 +487,11 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 
     greeting_iframe = document.getElementById("greeting_container");
+    if (light_mode_enabled) {
+        light_mode(greeting_iframe.contentWindow.document);
+    }
     modified = new Date(document.lastModified);
     new_html_element = greeting_iframe.contentWindow.document.createElement("div");
-    date_text =
     new_html_element.setAttribute("class", "grey");
     greeting_iframe.contentWindow.document.getElementById("greeting_inner").innerHTML =
     "<div class=\"grey\">Last update: " + modified + "<br>"
@@ -495,7 +516,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
     //let user hide perf number
     document.getElementById("perf").addEventListener("click", (e) => { e.target.style.display = "none"; });
-
     await disable_input(false);
 }, false);
 
@@ -1436,7 +1456,8 @@ async function paste(replace) {
         .then((cliptext) => {
         if (replace) {
             clear_input();
-        }
+            notification("Delete search terms and search from clipboard");
+        } else notification ("Search from clipboard");
         new_search_array=cliptext.split(/\s+/);
         for (u=0;u<new_search_array.length;u++) { keywordbox_add(new_search_array[u]); }
         searchexec();
@@ -1544,7 +1565,6 @@ function add_keydown_event(element) {
             return;
         }
 
-
         if (x == "Insert" || x == "ScrollLock" || x == "Pause") { light_mode(); }
 
 
@@ -1568,7 +1588,7 @@ function add_keydown_event(element) {
             console.log("checking pressed_ctrl_a before if(), " + pressed_ctrl_a);
             if(pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
                 console.log("keydown event: pressed CTRL+V after CTRL+A, replacing search terms and starting search");
-                notification("CTRL+A → CTRL+V");
+                notification("Delete old search terms and start search (CTRL+A → CTRL+V)");
                 //while(boxes[0]) { boxes[0].remove(); }
                 setTimeout(() => { searchexec(document.getElementById("search_field").value); },50);
             } else if (!pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
@@ -1705,7 +1725,7 @@ setInterval( () => {
 }, 500);
 
 // LIGHT MODE TOGGLE
-light_mode_enabled=false;
+//light_mode_enabled=false; we declare it earlier when detecting device theme
 function light_mode(add_to) {
     // if argument (iframe) provided, just add light css to that element
     if (add_to != null) {
