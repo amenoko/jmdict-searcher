@@ -682,6 +682,22 @@ async function searchXML(search_word, display_search_term_header) {
                 new_html_element.setAttribute("href", "https://kanji.me/" + kanji_literal);
                 link_container.appendChild(new_html_element);
 
+                link_container.innerHTML += "・";
+
+                new_html_element = results_container_column.createElement("a");
+                new_html_element.textContent = "Jisho";
+                new_html_element.setAttribute("target", "_blank");
+                new_html_element.setAttribute("href", "https://jisho.org/search?keyword=" + kanji_literal);
+                link_container.appendChild(new_html_element);
+
+                link_container.innerHTML += "・";
+
+                new_html_element = results_container_column.createElement("a");
+                new_html_element.textContent = "Jisho (Sentences)";
+                new_html_element.setAttribute("target", "_blank");
+                new_html_element.setAttribute("href", "https://jisho.org/search/%23sentences%20" + kanji_literal);
+                link_container.appendChild(new_html_element);
+
                 mr_container.appendChild(link_container);
 
                 results_container_column.body.appendChild(row_container);
