@@ -1526,7 +1526,7 @@ const has_selection = () => {
     try {
     return Array.from(document.querySelectorAll('iframe')).some(iframe => {
         if (iframe.contentWindow.getSelection() != null) return iframe.contentWindow.getSelection().toString().length > 0;
-    }); } catch (error) { console.log("has_selection error: \"" + error.message + "\" (if this only happens when no text is selected, it's a known issue)"); }
+    }); } catch (error) { console.log("has_selection error: \"" + error.message + "\" (this might be a known error message that can be ignored)"); }
 };
 function add_keydown_event(element) {
     element.addEventListener("keydown", (e) => {
@@ -1625,7 +1625,7 @@ function add_keydown_event(element) {
         if(e.ctrlKey && e.key.toLowerCase() == "c") setTimeout(() => {
             notification("Clear selection (CTRL+C)");
             try { for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges(); }
-            catch (e) { console.log("keydown event listener error while removing selections: \"" + e.message + "\""); }
+            catch (e) { console.log("keydown event listener error while removing selections: \"" + e.message + "\" (this might be a known error message that can be ignored)"); }
         }, 100);
 
         // delay so search_field input event listener has time to check pressed_ctrl_a?
