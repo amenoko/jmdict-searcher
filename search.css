@@ -263,7 +263,7 @@ flex-grow:1;
 }
 
 .senses_glosses {
-    width: max-content;
+    width: auto;
 }
 
 .senses_german {
