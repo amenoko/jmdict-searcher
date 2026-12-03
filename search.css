@@ -170,6 +170,7 @@ body, #search_button,
 #greeting_inner {
     overflow:scroll;
     display:inline;
+    padding-bottom:100px;
 }
 
 a, a:visited {color:var(--accent);text-decoration:none;}
@@ -259,6 +260,10 @@ flex-grow:1;
     display:flex;
     flex-direction:column;
     /*flex-wrap:wrap;*/
+}
+
+.senses_glosses {
+    width: max-content;
 }
 
 .senses_german {
