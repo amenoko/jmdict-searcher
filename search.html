@@ -1467,6 +1467,7 @@ function perf(text) {
 
 // PASTE LOGIC
 async function paste(replace) {
+    try {
     navigator.clipboard
     .readText()
         .then((cliptext) => {
@@ -1478,7 +1479,11 @@ async function paste(replace) {
         for (u=0;u<new_search_array.length;u++) { keywordbox_add(new_search_array[u]); }
         searchexec();
     });
-    update_search_label();
+    update_search_label(); }
+    catch (e) {
+        console.log("paste(): " + e.message);
+        notification(e.message);
+    }
 }
 
 // CLEAR, PASTE & GO
@@ -1521,7 +1526,7 @@ const has_selection = () => {
     try {
     return Array.from(document.querySelectorAll('iframe')).some(iframe => {
         if (iframe.contentWindow.getSelection() != null) return iframe.contentWindow.getSelection().toString().length > 0;
-    }); } catch (error) { console.log("has_selection can't access iframe (if this only happens when no text is selected, it's a known issue)"); }
+    }); } catch (error) { console.log("has_selection error: \"" + error.message + "\" (if this only happens when no text is selected, it's a known issue)"); }
 };
 function add_keydown_event(element) {
     element.addEventListener("keydown", (e) => {
@@ -1619,7 +1624,8 @@ function add_keydown_event(element) {
         // the search bar again
         if(e.ctrlKey && e.key.toLowerCase() == "c") setTimeout(() => {
             notification("Clear selection (CTRL+C)");
-            for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges();
+            try { for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges(); }
+            catch (e) { console.log("keydown event listener error while removing selections: \"" + e.message + "\""); }
         }, 100);
 
         // delay so search_field input event listener has time to check pressed_ctrl_a?
