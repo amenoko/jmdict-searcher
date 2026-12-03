@@ -1518,9 +1518,10 @@ pressed_ctrl_a = false;
 const has_selection = () => {
     window.getSelection().toString().length > 0;
     if (window.getSelection().toString()) return true;
+    try {
     return Array.from(document.querySelectorAll('iframe')).some(iframe => {
         if (iframe.contentWindow.getSelection() != null) return iframe.contentWindow.getSelection().toString().length > 0;
-    });
+    }); } catch (error) { console.log("has_selection can't access iframe (if this only happens when no text is selected, it's a known issue)"); }
 };
 function add_keydown_event(element) {
     element.addEventListener("keydown", (e) => {
