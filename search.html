@@ -4,7 +4,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <link rel="manifest" href="manifest.json">
-        <title>JM Searcher</title>
+        <title>JMdict Searcher</title>
         <link href="search.css" rel="stylesheet" />
         <script src="pako.min.js"></script>
         <script src="fxparser.min.js"></script>
@@ -12,7 +12,7 @@
 
 
         window.onerror = function(message, url, line, col, errorObj) {
-            notification("Error: " + message);
+            notification(message);
         };
 
 function keywordbox_add(search_word, disabled) {
@@ -24,7 +24,7 @@ function keywordbox_add(search_word, disabled) {
         return;
     }
     box = document.createElement("div");
-    box.textContent = search_word.trim();
+    box.textContent = search_word;
     if (disabled == null) { disabled = false; }
     if (!disabled) { box.setAttribute("class", "keywordbox"); }
     else { box.setAttribute("class", "keywordbox grey"); }
@@ -40,9 +40,8 @@ function keywordbox_add(search_word, disabled) {
     });
     console.log("keywordbox_add(): appending box with text \"" + box.textContent + "\"");
     box.appendChild(x);
-
     console.log("keywordbox_add(): clearing search_field");
-    document.getElementById("search_field").value = document.getElementById("search_field").value.slice(search_word.length).trim();
+    document.getElementById("search_field").value = "";
     last_cur_pos=0;
     update_search_label();
 }
@@ -93,7 +92,6 @@ async function keywordbox_init() {
             for (b=0;b<frames.length;b++) { frames[b].contentWindow.getSelection().removeAllRanges(); }
         }
 
-        // submitting a keyword (cursor is at the end and user presses space)
         if (event.target.value.match(/^\s*$/) == null
          && event.target.selectionStart == event.target.value.length) {
                 // always submit if two or more whitespaces at the end
@@ -111,17 +109,6 @@ async function keywordbox_init() {
                     keywordbox_add(event.target.value.trim());
                     event.target.value = event.target.value.slice(0,-1);
                 }
-        }
-
-        // splitting new keyword from an existing multisearch (after pressing left a bunch of times)
-        // if two spaces (no matter what kind) are detected to the left of the cursor position,
-        // everything up until that position will be added as a new box, then cut from search input
-        if (search_field.value.slice(0,search_field.selectionEnd).match(/^\s*$/) == null) {
-            if (search_field.value.slice(search_field.selectionEnd-2,search_field.selectionEnd).match(/^\s\s$/)) {
-                keywordbox_add(search_field.value.slice(0, search_field.selectionEnd), null, true);
-            } else if (search_field.value.slice(search_field.selectionEnd-1,search_field.selectionEnd+1).match(/^\s\s$/)) {
-                keywordbox_add(search_field.value.slice(0, search_field.selectionEnd), null, true);
-            }
         }
     });
 
@@ -313,53 +300,6 @@ function update_search_label() {
 // used for determining whether to focus after a search
 tracker_no_results = false;
 
-jmn = null;
-jmnquery = false;
-async function toggle_jmnquery(desired_state) {
-    if(desired_state == null) desired_state = true;
-    if (!jmnquery) {
-        if (jmn == null) {
-            t0 = performance.now();
-            await init_jmn();
-            t1 = performance.now();
-            perf((t1 - t0).toString().split(".")[0] + " ms");
-            jmnquery = true;
-            notification("Enable name search");
-        } else {
-            jmnquery = true;
-            notification("Enable name search");
-        }
-    }
-    else {
-        jmnquery = false;
-        notification("Disable name search");
-    }
-}
-
-async function init_jmn() {
-    try {
-        await notification("Loading JMnedict...", 4000);
-        console.log("init(): fetching jmnedict file (" + Date() + ")");
-        const response = await fetch("jmnedict-all-3.6.2.json.gz");
-        console.log("init(): response status: " + response.status);
-        if (!response.ok) {
-            throw new Error("Response status: ${response.status}");
-        }
-
-        const result = await response.arrayBuffer();
-        inflateme = new Uint8Array(result);
-        console.log("init(): unzipping & parsing");
-        jmn = JSON.parse(pako.ungzip(inflateme,{ 'to': 'string' }));
-        console.log("init(): done (" + Date() + ")");
-
-    } catch (error) {
-        await notification("Error loading kanjidic", 4000);
-        console.error(error.message);
-        ui_log("init(): error: " + error.message);
-        return 2;
-    }
-}
-
 // INIT
 async function init() {
     console.log("init(): begin (" + Date() + ")");
@@ -417,7 +357,6 @@ async function init() {
         ui_log("init(): error: " + error.message);
         return 2;
     }
-
     ui_log("init(): end (" + Date() + ")");
     await notification(null, 3); // null = don't change text; for dismissing notifications
     return new Promise(resolve => setTimeout(resolve, 0));
@@ -446,25 +385,6 @@ function ui_log (text) {
 // measure how long init takes
 init_t0 = performance.now();
 
-// detect light theme
-// (do this as early as possible to minimize time dark theme is displayed
-// before it switches)
-light_mode_enabled=false;
-if (window.matchMedia) {
-    if(window.matchMedia('(prefers-color-scheme: light)').matches){
-        // too early to call light theme, do this manually
-        light_mode_enabled=true;
-        e = document.createElement("link");
-        e.setAttribute("href", "light.css");
-        e.setAttribute("rel", "stylesheet");
-        e.setAttribute("id", "light_css");
-        document.head.appendChild(e);
-    }
-} else {
-    console.log("Media-Queries are not supported, can't detect device theme");
-}
-
-
 // POST-INIT
 document.addEventListener('DOMContentLoaded', async function () {
     // if reload, disable input
@@ -472,6 +392,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     console.log("DOMContentLoaded event: ");
     url_query_params = new URLSearchParams(window.location.search);
     url_query_search_word = url_query_params.get('q');
+    await disable_input(false);
     init_status = await init();
     await keywordbox_init();
     if(init_status == 1) {
@@ -487,11 +408,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 
     greeting_iframe = document.getElementById("greeting_container");
-    if (light_mode_enabled) {
-        light_mode(greeting_iframe.contentWindow.document);
-    }
     modified = new Date(document.lastModified);
     new_html_element = greeting_iframe.contentWindow.document.createElement("div");
+    date_text =
     new_html_element.setAttribute("class", "grey");
     greeting_iframe.contentWindow.document.getElementById("greeting_inner").innerHTML =
     "<div class=\"grey\">Last update: " + modified + "<br>"
@@ -501,7 +420,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     add_keydown_event(document.getElementById("results_container"));
     add_keydown_event(document.getElementById("greeting_container").contentWindow.document);
     document.getElementById("greeting_container").contentWindow.document.getElementById("light_mode_button").addEventListener("click", () => { light_mode(); });
-    document.getElementById("greeting_container").contentWindow.document.getElementById("names_search_button").addEventListener("click", () => { toggle_jmnquery(); });
     document.getElementById("search_field").addEventListener("input", () => { update_search_label(); });
     document.getElementById("greeting_container").contentWindow.document.getElementById("two_column_button").addEventListener("click", () => {
         e = document.createElement("link");
@@ -516,7 +434,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
     //let user hide perf number
     document.getElementById("perf").addEventListener("click", (e) => { e.target.style.display = "none"; });
-    await disable_input(false);
 }, false);
 
 //iframe_counter = 0; // for self-identification
@@ -565,14 +482,6 @@ async function searchXML(search_word, display_search_term_header) {
     if (light_mode_enabled) { light_mode(results_container_column); }
 
     add_keydown_event(results_container_column);
-
-    // x button to instantly hide results window
-    /* x_button = results_container_column.createElement("div");
-    x_button.textContent = search_word;
-    results_container_column.body.appendChild(x_button);
-    x_button.addEventListener("click", (e) => {
-        console.log(e.target.textContent);
-    });*/
 
     // kanjidic2 query
     found_kanji=false;
@@ -680,22 +589,6 @@ async function searchXML(search_word, display_search_term_header) {
                 new_html_element.textContent = "kanji.me";
                 new_html_element.setAttribute("target", "_blank");
                 new_html_element.setAttribute("href", "https://kanji.me/" + kanji_literal);
-                link_container.appendChild(new_html_element);
-
-                link_container.innerHTML += "・";
-
-                new_html_element = results_container_column.createElement("a");
-                new_html_element.textContent = "Jisho";
-                new_html_element.setAttribute("target", "_blank");
-                new_html_element.setAttribute("href", "https://jisho.org/search?keyword=" + kanji_literal);
-                link_container.appendChild(new_html_element);
-
-                link_container.innerHTML += "・";
-
-                new_html_element = results_container_column.createElement("a");
-                new_html_element.textContent = "Jisho (Sentences)";
-                new_html_element.setAttribute("target", "_blank");
-                new_html_element.setAttribute("href", "https://jisho.org/search/%23sentences%20" + kanji_literal);
                 link_container.appendChild(new_html_element);
 
                 mr_container.appendChild(link_container);
@@ -1179,121 +1072,6 @@ async function searchXML(search_word, display_search_term_header) {
         } // end of if (found)
 
     }// end of jmdict main for-loop
-
-    // jmnedict query (names)
-    if (jmnquery) {
-        row_names_prio_container = results_container_column.createElement("div");
-        row_names_prio_container.setAttribute("class", "row_names_prio_container");
-        results_container_column.body.appendChild(row_names_prio_container);
-        for (x=0;x<jmn.words.length;x++) {
-            entry=jmn.words[x];
-            found_name=false;
-            exact_match=false;
-            // loop through text elements of kanji, kana, then translation
-            for (kana of entry.kana) {
-                if (kana.text.includes(search_word)) found_name=true;
-                if (kana.text == search_word) exact_match=true;
-            }
-            for (kanji of entry.kanji) {
-                if (kanji.text.includes(search_word)) found_name=true;
-                if (kanji.text == search_word) exact_match=true;
-            }
-            // 2 levels deep for some reason
-            for (t1 of entry.translation) {
-                for (t2 of t1.translation) {
-                    if (t2.text.toLowerCase().includes(search_word.toLowerCase())) found_name=true;
-                    if (t2.text.toLowerCase() == search_word.toLowerCase()) exact_match=true;
-                }
-            }
-
-            if(found_name) {
-                row_container = results_container_column.createElement("div");
-                row_container.setAttribute("class", "row_container");
-                row_container.setAttribute("entry_id", entry.id);
-                row_container.setAttribute("array_index", x);
-
-                // modelling after the jmdict results (for now)
-                meanings_readings = results_container_column.createElement("div");
-                meanings_readings.setAttribute("class","meanings_readings");
-                row_container.appendChild(meanings_readings);
-
-                // build list of kana
-                if (entry.kana.length > 0) {
-                    for (let x=0; x<entry.kana.length;x++) {
-                        kana = entry.kana[x];
-                        new_html_element = results_container_column.createElement("div");
-                        if (entry.kanji.length > 0) new_html_element.setAttribute("class","reb");
-                        else new_html_element.setAttribute("class", "reb_white");
-                        new_html_element.textContent = kana.text;
-                        add_clipboard_event(new_html_element);
-                        meanings_readings.appendChild(new_html_element);
-                        if ((x+1) != entry.kana.length) {
-                            line_break = results_container_column.createElement("br");
-                            meanings_readings.appendChild(line_break);
-                        }
-                    }
-                }
-
-                // build list of kanji
-                if (entry.kanji.length > 0) {
-                    kanji_container = results_container_column.createElement("div");
-                    kanji_container.setAttribute("class", "k_ele_container");
-                    for (let x=0;x<entry.kanji.length;x++) {
-                        kanji = entry.kanji[x];
-                        new_html_element = results_container_column.createElement("div");
-                        new_html_element.setAttribute("class","keb");
-                        add_clipboard_event(new_html_element);
-                        new_html_element.textContent = kanji.text;
-                        kanji_container.appendChild(new_html_element);
-                        if ((x+1) != entry.kanji.length) {
-                            line_break = results_container_column.createElement("br");
-                            kanji_container.appendChild(line_break);
-                        }
-                    }
-                    meanings_readings.appendChild(kanji_container);
-                }
-
-                // build list of translations
-                if (entry.translation.length > 0) {
-                    tl_container = results_container_column.createElement("div");
-                    tl_container.setAttribute("class","senses_container");
-                    row_container.appendChild(tl_container);
-                    for (translations of entry.translation) {
-                        if (translations.translation.length > 0) {
-                            tl_block_container = results_container_column.createElement("div");
-                            tl_block_container.setAttribute("class","senses_block_container");
-                            tl_texts = "";
-                            tl_types = "";
-
-                            for (translation of translations.translation) {
-                                tl_texts += translation.text + ", ";
-                            }
-                            tl_texts_element = results_container_column.createElement("div");
-                            tl_texts_element.setAttribute("class", "senses_glosses");
-                            tl_texts_element.textContent = tl_texts.slice(0,-2);
-                            tl_block_container.appendChild(tl_texts_element);
-                            tl_extra_element = results_container_column.createElement("div");
-                            tl_extra_element.setAttribute("class", "senses_extras");
-
-                            for (tltype of translations.type) {
-                                tl_types += jmn.tags[tltype] + ", ";
-                            }
-                            tl_extra_element.textContent = tl_types.slice(0,-2);
-                            tl_block_container.appendChild(tl_extra_element);
-                            tl_container.appendChild(tl_block_container);
-                        }
-                    }
-                }
-
-                results_tally++;
-                if (results_tally <= 1000) {
-                    if (!exact_match) results_container_column.body.appendChild(row_container);
-                    else row_names_prio_container.before(row_container);
-                } else { discarded++; }
-            }
-        }
-    }
-
     if (display_counter) { await results_counter_update(results_counter); }
     new_iframe.style.setProperty("display", "block");
 
@@ -1344,12 +1122,7 @@ async function searchexec(optional_string, pushstate) {
     document.getElementById("search_field").value = "";
     if (search_field_contents != null && search_field_contents.match(/^\s*$/) == null) {
         console.log("searchexec(): search field was not empty, adding keywordbox for \"" + search_field_contents + "\"");
-
-        // if user pastes string with only japanese text and spaces, split by spaces
-        // (we did this anyway until we added eng/ger search)
-        if (search_field_contents.match(/^(\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\s)+$/gu)) {
-            for (k of search_field_contents.trim().split(/\s+/)) keywordbox_add(k);
-        } else await keywordbox_add(search_field_contents.trim());
+        await keywordbox_add(search_field_contents.trim());
     }
     // for safety, if we were passed a string, prioritize it over search field
     // worried about race conditions, I dunno
@@ -1381,7 +1154,7 @@ async function searchexec(optional_string, pushstate) {
             window.history.pushState( {}, '', window.location.pathname);
         }
         await status_update("");
-        document.getElementsByTagName("title")[0].textContent = "JM Searcher";
+        document.getElementsByTagName("title")[0].textContent = "JMdict Searcher";
         update_search_label();
         search_ongoing=false;
         disable_input(false);
@@ -1472,8 +1245,7 @@ async function paste(replace) {
         .then((cliptext) => {
         if (replace) {
             clear_input();
-            notification("Delete search terms and search from clipboard");
-        } else notification ("Search from clipboard");
+        }
         new_search_array=cliptext.split(/\s+/);
         for (u=0;u<new_search_array.length;u++) { keywordbox_add(new_search_array[u]); }
         searchexec();
@@ -1514,14 +1286,6 @@ window.addEventListener('popstate', async function(event) {
 // having to emulate CTRL+A textbox behavior after having
 // added keywordbox feature (great idea)
 pressed_ctrl_a = false;
-// if user is manually selecting text on the page do not grab CTRL
-const has_selection = () => {
-    window.getSelection().toString().length > 0;
-    if (window.getSelection().toString()) return true;
-    return Array.from(document.querySelectorAll('iframe')).some(iframe => {
-        return iframe.contentWindow.getSelection().toString().length > 0;
-    });
-};
 function add_keydown_event(element) {
     element.addEventListener("keydown", (e) => {
 
@@ -1539,7 +1303,7 @@ function add_keydown_event(element) {
             || x == "Shift"
             || x == "Return") {
             //console.log("keydown event: calling focus() (focus search bar)");
-            !has_selection() && focus(); // if (has_selection() == false) { focus(); }
+            focus();
         }
         else {
             if(x == "ArrowUp"
@@ -1560,7 +1324,7 @@ function add_keydown_event(element) {
                         //setTimeout( () => { col.contentWindow.document.body.setAttribute("class","results_container_column_inside"); }, 500);
 
                         //console.log("keydown event: focusing results_container_column[0]");
-                        !has_selection() && focus();
+                        col.focus();
                     }, 50);
                     // even without the timeout, pressing arrow up/down or pgup/dn once
                     // doesn't actually scroll the iframe yet, only after focus has been shifted
@@ -1570,16 +1334,10 @@ function add_keydown_event(element) {
 
         if (x == "Escape") {
             // "return to frontpage" (= empty search)
-            if (!has_selection()) {
-                notification("Return to front page (ESC)");
-                searchexec(" ");
-            } else {
-                notification("Clear selection (ESC)");
-                for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges();
-            }
-
+            searchexec(" ");
             return;
         }
+
 
         if (x == "Insert" || x == "ScrollLock" || x == "Pause") { light_mode(); }
 
@@ -1589,7 +1347,7 @@ function add_keydown_event(element) {
         if (document.getElementById("search_field").disabled == false) {
             if (pressed_ctrl_a) {
                 if(e.key == "Backspace" || e.key == "Delete") {
-                    notification("Delete all search terms (CTRL+A → " + e.key + ")");
+                    notification("Delete all search terms (CTRL+A -> " + e.key + ")");
                     boxes = document.getElementsByClassName("keywordbox");
                     while(boxes[0]) { boxes[0].remove(); }
                     console.log("keydown event: trying to do some selection fuckery");
@@ -1604,26 +1362,19 @@ function add_keydown_event(element) {
             console.log("checking pressed_ctrl_a before if(), " + pressed_ctrl_a);
             if(pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
                 console.log("keydown event: pressed CTRL+V after CTRL+A, replacing search terms and starting search");
-                notification("Delete old search terms and start search (CTRL+A → CTRL+V)");
+                notification("CTRL+A → CTRL+V");
                 //while(boxes[0]) { boxes[0].remove(); }
                 setTimeout(() => { searchexec(document.getElementById("search_field").value); },50);
             } else if (!pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
                 console.log("keydown event: pressed CTRL+V, starting search");
-                notification("Start search (CTRL+V)");
+                notification("CTRL+V");
                 setTimeout(() => { searchexec(); },50);
             }
         }
 
-        // make it possible to manually select, CTRL+C and then CTRL+V without having to press into
-        // the search bar again
-        if(e.ctrlKey && e.key.toLowerCase() == "c") setTimeout(() => {
-            notification("Clear selection (CTRL+C)");
-            for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges();
-        }, 100);
-
         // delay so search_field input event listener has time to check pressed_ctrl_a?
         if (e.ctrlKey && e.key.toLowerCase() == "a") {
-            notification("Select all search terms (CTRL+A)");
+            notification("CTRL+A");
             console.log("setting pressed_ctrl_a = true");
             pressed_ctrl_a = true;
         } else if (!e.ctrlKey || e.key.toLowerCase() == "v")  {
@@ -1633,60 +1384,164 @@ function add_keydown_event(element) {
         console.log("keydown event (end): pressed_ctrl_a == " + pressed_ctrl_a);
     });
 }
+function add_keydown_event_backup(element) {
+    element.addEventListener("keydown", (e) => {
+
+        console.log("keydown event: " + e.key);
+        update_search_label();
+        let x = e.key;
+        // whitelist, to prevent focus() from fucking with browser functions like F3 or CTRL+F5
+        if (x.match(/^[a-z]$/) != null
+            || x == " "
+            || x == "Control"
+            || x == "Backspace"
+            || x == "ArrowLeft"
+            || x == "ArrowRight"
+            || x == "Shift"
+            || x == "Return") {
+            //console.log("keydown event: calling focus() (focus search bar)");
+            focus();
+        }
+        else {
+            if(x == "ArrowUp"
+            || x == "ArrowDown"
+            || x == "Home"
+            || x == "End"
+            || x == "PageDown"
+            || x == "PageUp") {
+                //console.log("keydown event: focusing first results_container_column if there is one");
+                // text box needs immediate focus() for IME (CTRl+Space) to trigger but
+                // here we can add a safety delay
+                // this doesn't seem to work properly lol
+                col = document.getElementsByClassName("results_container_column")[0];
+                if (col != null) {
+                    setTimeout( () => {
+                        // animation
+                        //col.contentWindow.document.body.setAttribute("class","results_container_column_inside inset_shadow");
+                        //setTimeout( () => { col.contentWindow.document.body.setAttribute("class","results_container_column_inside"); }, 500);
+
+                        //console.log("keydown event: focusing results_container_column[0]");
+                        col.focus();
+                    }, 50);
+                    // even without the timeout, pressing arrow up/down or pgup/dn once
+                    // doesn't actually scroll the iframe yet, only after focus has been shifted
+                } //else { console.log("keydown event: no results_container_columns"); }
+            }
+        }
+
+        if (x == "Escape") {
+            // "return to frontpage" (= empty search)
+            searchexec(" ");
+            return;
+        }
+
+
+        if (x == "Insert" || x == "ScrollLock" || x == "Pause") { light_mode(); }
+
+        // to be safe, don't do ANY of this if input is currently disabled
+        if (document.getElementById("search_field").disabled == false) {
+            // track ctrl+alt+a (jank)
+            console.log("keydown event: ctrl_a == " + ctrl_a);
+            if (e.key == "Control") {
+                if (ctrl_a == 0) { ctrl_a = 1; }
+            }
+            else if (e.key.toLowerCase() == "a") {
+                if ( ctrl_a == 1 ) {
+                    console.log("keydown event: pressed \"a\"");
+                    console.log("keydown event: if next key is backspace, del or new input into search field, all previous keywordboxes will be deleted");
+                    notification("CTRL+A");
+                    ctrl_a = 2; // if next key is backspace, delete all keywordboxes
+                } else if (ctrl_a == 2) {
+                    // have to hard code for "a" because the "else" portion below isn't
+                    // executed if user presses "a"
+                    console.log("keydown event: pressed \"a\" after having pressed CTRL+A");
+                    // refer to duplicate below in "else" section
+                    setTimeout( () => {
+                    if (document.getElementById("search_field").value.length > 0) {
+                        //console.log("keydown event: new input in search_field, deleting all previous keywordboxes");
+                        notification("Replace all search terms (CTRL+A)")
+                        while(boxes[0]) {boxes[0].remove();}
+                        //console.log("keydown event: trying to do some selection fuckery");
+                        frames = document.getElementsByTagName("iframe");
+                        for (b=0;b<frames.length;b++) { frames[b].contentWindow.getSelection().removeAllRanges(); }
+                        ctrl_a = 0;
+                    }},100);
+                }
+            }
+            else if (e.key == "Backspace" || e.key == "Delete") {
+                if (ctrl_a == 2 || ctrl_a == 3) {
+                    console.log("keydown event: detected CTRL+A -> DEL or BACKSPACE, deleting all search terms");
+                    notification("Delete all search terms (CTRL+A)");
+                    boxes = document.getElementsByClassName("keywordbox");
+                    while(boxes[0]) { boxes[0].remove(); }
+                    console.log("keydown event: trying to do some selection fuckery");
+                    frames = document.getElementsByTagName("iframe");
+                    for (b=0;b<frames.length;b++) { frames[b].contentWindow.getSelection().removeAllRanges(); }
+                    document.getElementById("search_field").value = "";
+                    ctrl_a = 0;
+                }
+            }
+            else {
+                // duplicate of above (a) (except for ctrl_a == 2 check)
+                setTimeout( () => {
+                if (document.getElementById("search_field").value.length > 0 && ctrl_a == 2) {
+                    console.log("keydown event: new input in search_field, deleting all previous keywordboxes");
+                    notification("Replace search terms (CTRL+A)");
+                    while(boxes[0]) {boxes[0].remove();}
+                    console.log("keydown event: trying to do some selection fuckery");
+                    frames = document.getElementsByTagName("iframe");
+                    for (b=0;b<frames.length;b++) { frames[b].contentWindow.getSelection().removeAllRanges(); }
+                }
+
+                // detect CTRL+V, start search if detected
+                if (e.key.toLowerCase() == "v" && ctrl_a == 1 && document.getElementById("search_field").value.length > 0) {
+                        console.log("keydown event: pressed CTRL+V, starting search");
+                        notification("CTRL+V: Start search");
+                        setTimeout( () => { searchexec(); }, 100);
+                    }
+                    else if (e.key.toLowerCase() == "v" && ctrl_a == 2 && document.getElementById("search_field").value.length > 0) {
+                        console.log("keydown event: pressed CTRL+V after CTRL+A, replacing search terms and starting search");
+                        notification("Replace search terms and start search (CTRL+A → CTRL+V)");
+                        while(boxes[0]) { boxes[0].remove(); }
+                        setTimeout( () => { searchexec(); }, 100);
+                }
+                ctrl_a = 0;
+                }, 100);
+            }
+        }
+    });
+}
 
 // copy to clipboard from eventhandler
 function clipboard(text) {
     navigator.clipboard.writeText(text);
     console.log("clipboard(): copy to clipboard: " + text);
-    notification("Copy: " + text);
+    notification("Copied: " + text);
 }
 
 // ADD CLIPBOARD FUNCTIONALITY
 last_clicked_element = null;
-clicked = 0;
 function add_clipboard_event(element) {
     element.addEventListener("click", (event) => {
-        console.log("click event begin: clicked == " + clicked);
         let new_clipboard_text = "";
-        // click an element 3 times to copy it (we don't do this anymore)
-        /*
+        //console.log("click event: element.tagName: " + element.tagName);
         if (last_clicked_element == element) {
-            switch (clicked) {
-                case 0:
-                    clicked = 1;
-                    notification("Click one more time to copy to clipboard");
-                    break;
-
-                case 1:
-                    clicked = 2;
-                    if (element.getAttribute("class") == "kanjidic2_mr_container") {
-                        new_clipboard_text = element.children[0].textContent;
-                    } else {
-                        new_clipboard_text = element.textContent;
-                    }
-                    clipboard(new_clipboard_text);
-                    break;
-
-                case 2:
-                    clicked = 3;
-                    break;
-
-                default:
-                    clicked = 0;
-                    break;
+            if (element.getAttribute("class") == "kanjidic2_mr_container") {
+                //console.log("click event: is kanjidic2_mr_container");
+                new_clipboard_text = element.children[0].textContent;
+            } else {
+                //console.log("click event: is NOT kanjidic2_mr_container");
+                new_clipboard_text = element.textContent;
+                //console.log("click event: trying to do some selection fuckery");
+                /*frames = document.getElementsByTagName("iframe");
+                for (b=0;b<frames.length;b++) {
+                    selection = frames[b].contentWindow.getSelection();
+                    if ( selection != null) { selection.removeAllRanges(); }
+                }*/
             }
-        } else {
-            clicked = 0;
-            notification("Click two more times to copy to clipboard");
-        }
-        last_clicked_element = element;*/
 
-        if (element.getAttribute("class") == "kanjidic2_mr_container") {
-            new_clipboard_text = element.children[0].textContent;
-        } else {
-            new_clipboard_text = element.textContent;
-        }
-        clipboard(new_clipboard_text);
+            clipboard(new_clipboard_text);
+        } else { notification("Click again to copy to clipboard"); last_clicked_element = element; }
     });
 }
 
@@ -1741,7 +1596,7 @@ setInterval( () => {
 }, 500);
 
 // LIGHT MODE TOGGLE
-//light_mode_enabled=false; we declare it earlier when detecting device theme
+light_mode_enabled=false;
 function light_mode(add_to) {
     // if argument (iframe) provided, just add light css to that element
     if (add_to != null) {
@@ -1756,7 +1611,7 @@ function light_mode(add_to) {
     // toggle / modify globally
     if (light_mode_enabled) {
         // disable it
-        notification("Disable light theme");
+        notification("Disabling Light Mode");
         document.getElementById("light_css").remove();
 
         // iframes
@@ -1770,7 +1625,7 @@ function light_mode(add_to) {
         light_mode_enabled=false;
     } else {
         // enable it
-        notification("Enable light theme");
+        notification("Enabling Light Mode");
         e = document.createElement("link");
         e.setAttribute("href", "light.css");
         e.setAttribute("rel", "stylesheet");
