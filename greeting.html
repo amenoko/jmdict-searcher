@@ -1,7 +1,19 @@
 <html><head><link href="search.css" rel="stylesheet" /></head><body id="greeting_inner">
-<input type="submit" value="Toggle Light Mode" id="light_mode_button"> (also: Insert, ScrollLock, Pause)<br><br>
+
+Usage notes:<ul>
+<li>Chrome/Chromium-based browsers work better than Firefox</li>
+<li>Loading times are due to databases &amp; search logic all being handled within the browser (not by the server like most other sites)</li>
+<li>Any key focuses search field, except: Arrow Up/Down, Insert, ScrollLock, Pause, Control/CTRL when you have selected text in the results container</li>
+<li>CTRL+C automatically clears that selection</li>
+<li>CTRL+V starts search with clipboard contents, this bugs out sometimes</li>
+<li>CTRL+A mimicks "select all" for current search terms, either deleting all or replacing all on next input</li>
+<li>Escape/ESC clears search terms and redirects to this page</li>
+<li>"ms" text in search field hides when clicked</li>
+</ul>
+
+<input type="submit" value="Toggle Light Mode" id="light_mode_button"> (or Insert, ScrollLock, Pause)<br><br>
 <input type="submit" value="Force Two-Column Mode" id="two_column_button"> enable Two-Column in multi-searches regardless of browser window width<br><br>
-<input type="submit" value="Toggle Names Search" id="names_search_button"> loads the JMnedict and enables display of names results<br><br>
+<input type="submit" value="Toggle Names Search" id="names_search_button"> loads JMnedict and enables display of names results<br><br>
 Frequency tags (taken from JMdict.xml):
 <ul>
     <li><div class="k_ele_freq">news1/2</div>: appears in the "wordfreq" file compiled
