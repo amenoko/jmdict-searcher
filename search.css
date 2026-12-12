@@ -44,12 +44,12 @@ body, #search_button,
 .senses_glosses, .senses_container, .meanings_readings,
 .row_container, .kanji_mr_container,
 .results_container_column_inside, #light_mode_button,
-#two_column_button, #names_search_button
+#two_column_button, #names_search_button, #clear_paste
 { font-size: 14px; }
 #search_field, .search_term_header, .reb_white, .keywordbox
 { font-size: 18px; }
-#clear_paste, #paste
-{ font-size: 10px; }
+/* #clear_paste, #paste
+{ font-size: 10px; } */
 #clear
 { font-size: 14px; }
 #status, #results_count
@@ -162,7 +162,7 @@ body, #search_button,
 
 #greeting_container {
     display:none;
-    height:100%;
+    flex-grow: 1;
     border:none;
     padding:10px;
 }
@@ -276,6 +276,8 @@ flex-grow:1;
 }
 
 /* SEARCH BAR */
+
+#paste { display:none; }
 
 input, #search_field_parent  {
     background-color: var(--bg1);
