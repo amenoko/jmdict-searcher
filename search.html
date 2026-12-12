@@ -86,7 +86,7 @@ async function keywordbox_init() {
         // don't do anything unless search_field isn't empty/blank and cursor is at the end
         if (pressed_ctrl_a && event.target.value.match(/^\s*$/) == null) {
             console.log("keydown event: new input in search_field after CTRL+A, deleting all previous keywordboxes");
-            notification("Replace search terms (CTRL+A)");
+            notification("Replacing search terms (CTRL+A → Input)");
             while(boxes[0]) {boxes[0].remove();}
             console.log("keydown event: trying to do some selection fuckery");
             frames = document.getElementsByTagName("iframe");
@@ -324,15 +324,15 @@ async function toggle_jmnquery(desired_state) {
             t1 = performance.now();
             perf((t1 - t0).toString().split(".")[0] + " ms");
             jmnquery = true;
-            notification("Enable name search");
+            notification("Enabling name search");
         } else {
             jmnquery = true;
-            notification("Enable name search");
+            notification("Enabling name search");
         }
     }
     else {
         jmnquery = false;
-        notification("Disable name search");
+        notification("Disabling name search");
     }
 }
 
@@ -466,6 +466,7 @@ if (window.matchMedia) {
 
 
 // POST-INIT
+
 document.addEventListener('DOMContentLoaded', async function () {
     // if reload, disable input
     //window.onbeforeunload = disable_input();
@@ -510,10 +511,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         document.head.appendChild(e);
     });
     if(url_query_search_word == null) { await disable_input(false); }
-    if(!display_counter) {
-        document.getElementById("results_count").style.setProperty("display", "none");
-        document.getElementById("search_button").style.setProperty("margin-right", "0px");
-    }
     //let user hide perf number
     document.getElementById("perf").addEventListener("click", (e) => { e.target.style.display = "none"; });
     await disable_input(false);
@@ -1473,8 +1470,8 @@ async function paste(replace) {
         .then((cliptext) => {
         if (replace) {
             clear_input();
-            notification("Delete search terms and search from clipboard");
-        } else notification ("Search from clipboard");
+            notification("Paste, replace & go");
+        } else notification ("Paste & go");
         new_search_array=cliptext.split(/\s+/);
         for (u=0;u<new_search_array.length;u++) { keywordbox_add(new_search_array[u]); }
         searchexec();
@@ -1577,10 +1574,10 @@ function add_keydown_event(element) {
         if (x == "Escape") {
             // "return to frontpage" (= empty search)
             if (!has_selection()) {
-                notification("Return to front page (ESC)");
+                notification("Returning to front page (ESC)");
                 searchexec(" ");
             } else {
-                notification("Clear selection (ESC)");
+                notification("Clearing selection (ESC)");
                 for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges();
             }
 
@@ -1595,7 +1592,7 @@ function add_keydown_event(element) {
         if (document.getElementById("search_field").disabled == false) {
             if (pressed_ctrl_a) {
                 if(e.key == "Backspace" || e.key == "Delete") {
-                    notification("Delete all search terms (CTRL+A → " + e.key + ")");
+                    notification("Clearing search terms (CTRL+A → " + e.key + ")");
                     boxes = document.getElementsByClassName("keywordbox");
                     while(boxes[0]) { boxes[0].remove(); }
                     console.log("keydown event: trying to do some selection fuckery");
@@ -1610,12 +1607,12 @@ function add_keydown_event(element) {
             console.log("checking pressed_ctrl_a before if(), " + pressed_ctrl_a);
             if(pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
                 console.log("keydown event: pressed CTRL+V after CTRL+A, replacing search terms and starting search");
-                notification("Delete old search terms and start search (CTRL+A → CTRL+V)");
+                notification("Clearing search terms (CTRL+A → CTRL+V)");
                 //while(boxes[0]) { boxes[0].remove(); }
                 setTimeout(() => { searchexec(document.getElementById("search_field").value); },50);
             } else if (!pressed_ctrl_a && e.ctrlKey && e.key.toLowerCase() == "v") {
                 console.log("keydown event: pressed CTRL+V, starting search");
-                notification("Start search (CTRL+V)");
+                notification("Searching (CTRL+V)");
                 setTimeout(() => { searchexec(); },50);
             }
         }
@@ -1623,7 +1620,7 @@ function add_keydown_event(element) {
         // make it possible to manually select, CTRL+C and then CTRL+V without having to press into
         // the search bar again
         if(e.ctrlKey && e.key.toLowerCase() == "c") setTimeout(() => {
-            notification("Clear selection (CTRL+C)");
+            notification("Clearing text selection (CTRL+C)");
             try { for (x of document.querySelectorAll('iframe')) x.contentWindow.getSelection().removeAllRanges(); }
             catch (e) { console.log("keydown event listener error while removing selections: \"" + e.message + "\" (this might be a known error message that can be ignored)"); }
         }, 100);
@@ -1710,7 +1707,7 @@ function notification(text, duration) {
 
     // if ticker is 250ms then 1s would be n_ticker = 4
     if (duration != null) { n_ticker = duration; }
-    else { n_ticker = 6; }
+    else { n_ticker = 8; }
 
     notify_container.style.setProperty("transition", "none");
     notify_container.style.setProperty("opacity", "1");
@@ -1763,7 +1760,7 @@ function light_mode(add_to) {
     // toggle / modify globally
     if (light_mode_enabled) {
         // disable it
-        notification("Disable light theme");
+        notification("Disabling light theme");
         document.getElementById("light_css").remove();
 
         // iframes
@@ -1777,7 +1774,7 @@ function light_mode(add_to) {
         light_mode_enabled=false;
     } else {
         // enable it
-        notification("Enable light theme");
+        notification("Enabling light theme");
         e = document.createElement("link");
         e.setAttribute("href", "light.css");
         e.setAttribute("rel", "stylesheet");
@@ -1816,7 +1813,7 @@ function global_css_var(name, value, target_iframe) {
     </head>
     <body>
     <div id="notification_container">
-        <div id="notification">Notification here</div>
+        <div id="notification">Please wait</div>
     </div>
     <div id="search_bar">
         <input type="submit" value="Paste (Add)" onClick="paste()" id="paste" disabled>

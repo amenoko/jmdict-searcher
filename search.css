@@ -94,7 +94,7 @@ body, #search_button,
 #search_button, #light_mode_button, #two_column_button, #names_search_button
     { padding: 6px;}
 /* for horizontal lists, margin-right */
-#search_field_parent, #search_button, #status, #paste, #clear_paste, #results_count, #perf
+#search_field_parent, #status, #paste, #clear_paste, #results_count, #perf
     { margin-right: 6px; }
 .keb, .k_ele_freq:not(#greeting_inner > .k_ele_freq), .k_ele_other, .senses_german_lead:first-child
     { margin-right: 5px; }
@@ -124,7 +124,7 @@ body, #search_button,
 #notification_container {
     position:fixed;
     bottom: 50%;
-    display:none;
+    /* display:none; */
     transition: all 0.2s linear;
     width: 50%;
     left:25%;
@@ -306,6 +306,7 @@ input, #search_field_parent  {
 #status {
     text-align:center;
     animation: status_animation 1s ease infinite;
+    display:none;
 }
 @keyframes status_animation {
         0%, 35%, 85%, 100% {opacity:1;}
@@ -380,6 +381,7 @@ input, #search_field_parent  {
 #results_count {
     flex-grow:1;
     text-align:right;
+    display:none;
 }
 
 #clear {
