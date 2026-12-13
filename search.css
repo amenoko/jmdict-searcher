@@ -78,7 +78,7 @@ body, #search_button,
 
 /* MARGINS AND PADDINGS */
 #search_bar, #results_container
-    { padding: 6px 6px 0px 6px; }
+    { padding: 4px 4px 0px 4px; }
 #search_field, #clear
     { padding: 0px 5px 0px 5px; }
 #search_field
