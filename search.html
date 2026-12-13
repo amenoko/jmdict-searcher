@@ -521,10 +521,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     //let user hide perf number
     document.getElementById("perf").addEventListener("click", (e) => { e.target.style.display = "none"; });
     // allow user to click away notification window
-    document.getElementById("notification_container").addEventListener("click", (e) => {
-    e.target.style.setProperty("display", "none");
-    notification(null,0);
-
+    document.getElementById("notification").addEventListener("click", (e) => {
+        document.getElementById("notification_container").style.setProperty("display", "none");
+        document.getElementById("notification_container").style.setProperty("opacity", "0");
+        notification(null,0);
     });
     await disable_input(false);
 }, false);
@@ -1651,7 +1651,7 @@ function add_keydown_event(element) {
 function clipboard(text) {
     navigator.clipboard.writeText(text);
     console.log("clipboard(): copy to clipboard: " + text);
-    notification("Copy: " + text);
+    notification("Copied: " + text);
 }
 
 // ADD CLIPBOARD FUNCTIONALITY

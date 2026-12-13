@@ -127,10 +127,11 @@ body, #search_button,
 #notification_container {
     position:fixed;
     transition: all 0.2s linear;
-    width: 100%;
     text-align:center;
     align-items:center;
-    height:100%;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
 }
 
 #notification {
@@ -141,7 +142,6 @@ body, #search_button,
     box-shadow: 0px 0px 15px 0px black;
     border:1px solid;
     font-family: BR Wakaisho, brw;
-    width:50%;
     margin:auto;
 }
 
