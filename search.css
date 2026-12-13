@@ -114,9 +114,11 @@ body, #search_button,
 
 @media (max-width: 800px) {
     #search_bar
-        { padding: 6px 0px 6px 0px; }
+        { padding: 4px 0px 4px 0px; }
     #search_field_parent, #search_button, #status, #paste, #clear_paste, #results_count
         { margin-right:3px; }
+    #clear_paste
+        { margin-left: 3px; }
     #search_field
         { padding: 0px 5px 0px 5px; }
     #paste, #clear_paste
@@ -479,7 +481,7 @@ input.keywordbox_x:hover {
     .k_ele_other, .keb {display:block;}
     .k_ele_container > br {display:none;}
     #search_bar {height:54px;}
-    #search_field, #search_button { max-width:unset; }
+    /* #search_field, #search_button { max-width:unset; } */
     #search_button, #paste, #clear_paste { width: 190px; }
     input:hover, #clear:hover, #search_field:hover { background-color:var(--bg1); }
     /*.kanjidic2_meanings, .kanjidic2_readings, .kanjidic2_joyo, .kanjidic2_hyougai
