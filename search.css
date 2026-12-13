@@ -44,7 +44,8 @@ body, #search_button,
 .senses_glosses, .senses_container, .meanings_readings,
 .row_container, .kanji_mr_container,
 .results_container_column_inside, #light_mode_button,
-#two_column_button, #names_search_button, #clear_paste
+#two_column_button, #names_search_button, #clear_paste,
+#help_button, #freq_button
 { font-size: 14px; }
 #search_field, .search_term_header, .reb_white, .keywordbox
 { font-size: 18px; }
@@ -91,8 +92,10 @@ body, #search_button,
     { margin-top:6px; }
 .row_container, #greeting
     { padding: 6px; }
-#search_button, #light_mode_button, #two_column_button, #names_search_button
+#search_button, #light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button
     { padding: 6px;}
+#light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button
+    { margin-bottom:6px; }
 /* for horizontal lists, margin-right */
 #search_field_parent, #status, #paste, #clear_paste, #results_count, #perf
     { margin-right: 6px; }
@@ -123,12 +126,11 @@ body, #search_button,
 
 #notification_container {
     position:fixed;
-    bottom: 50%;
-    /* display:none; */
     transition: all 0.2s linear;
-    width: 50%;
-    left:25%;
+    width: 100%;
     text-align:center;
+    align-items:center;
+    height:100%;
 }
 
 #notification {
@@ -139,7 +141,8 @@ body, #search_button,
     box-shadow: 0px 0px 15px 0px black;
     border:1px solid;
     font-family: BR Wakaisho, brw;
-    width:100%;
+    width:50%;
+    margin:auto;
 }
 
 @keyframes notif_fadeout {
@@ -284,21 +287,22 @@ input, #search_field_parent  {
     color: var(--fg1);
     transition: all 0.5 ease;
 }
-:is(#clear, #search_button, #paste, #clear_paste, #light_mode_button, #two_column_button, #names_search_button):hover {
+:is(#clear, #search_button, #paste, #clear_paste, #light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button):hover {
     background-color: var(--bg3);
     color: var(--fgh);
     opacity:1;
 }
 
 #search_button, #paste, #clear_paste, #search_field_parent,
-#light_mode_button, #two_column_button, #names_search_button {
+#light_mode_button, #two_column_button, #names_search_button,
+#help_button, #freq_button{
     border: solid 1px;
     border-color: var(--accent);
     border-radius:4px;
 }
 #clear_paste, #paste { white-space:normal;}
 
-:is(#search_button, #paste, #clear, #clear_paste, #light_mode_button, #two_column_button, #names_search_button):active {
+:is(#search_button, #paste, #clear, #clear_paste, #light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button):active {
     background-color: var(--accent);
     color: var(--bg1);
 }
@@ -516,9 +520,13 @@ input.keywordbox_x:hover {
         margin: 0px;
     }
 
-    #notification_container {
+    #notification {
         width:90%;
-        left:5%;
+        overflow: hidden;
+    }
+    #notification, #notification_container {
+        max-height: calc(100dvh - 110px);
+        padding-top:10px;
     }
 }
 
