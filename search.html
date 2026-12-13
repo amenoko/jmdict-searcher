@@ -353,7 +353,7 @@ async function init_jmn() {
         console.log("init(): done (" + Date() + ")");
 
     } catch (error) {
-        await notification("Error loading kanjidic", 4000);
+        await notification("Error loading JMnedict:" + error.message, 14);
         console.error(error.message);
         ui_log("init(): error: " + error.message);
         return 2;
@@ -389,15 +389,14 @@ async function init() {
 
 
     } catch (error) {
-        await notification("Error loading JMdict", 4000);
+        await notification("Error loading JMdict:" + error.message, 4000);
         console.error(error.message);
-        ui_log("init(): error: " + error.message);
         return 1;
     }
 
 
     try {
-        await notification("Loading kanjidic2", 4000);
+        await notification("Loading kanjidic2...", 4000);
         console.log("init(): fetching kanjidic2 file (" + Date() + ")");
         const response = await fetch("kanjidic2.json.gz");
         console.log("init(): response status: " + response.status);
@@ -412,13 +411,11 @@ async function init() {
         console.log("init(): done (" + Date() + ")");
 
     } catch (error) {
-        await notification("Error loading kanjidic", 4000);
+        await notification("Error loading kanjidic:" + error.message, 4000);
         console.error(error.message);
-        ui_log("init(): error: " + error.message);
         return 2;
     }
 
-    ui_log("init(): end (" + Date() + ")");
     await notification(null, 3); // null = don't change text; for dismissing notifications
     return new Promise(resolve => setTimeout(resolve, 0));
 }
