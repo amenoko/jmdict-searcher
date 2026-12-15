@@ -523,7 +523,7 @@ input.keywordbox_x:hover {
     }
 
     #notification {
-        width:90%;
+        width:90dvw;
         overflow: hidden;
     }
     #notification, #notification_container {
