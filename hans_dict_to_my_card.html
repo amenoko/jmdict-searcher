@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+    <style>
+      body {
+        color: white;
+        background-color: #111119;
+        display:flex;
+        height:99dvh;
+        margin:0px;
+        padding:0px;
+      }
+
+      textarea {
+        background-color:#201119;
+        color:white;
+      }
+
+      #textfield {
+        height:100%;
+        width:20%;
+        flex-grow:1;
+      }
+
+      #output {
+        height:100%;
+        flex-grow:1;
+      }
+
+    </style>
+    <script>
+        var meanings = [];
+        var readings = [];
+        var lines = [];
+
+        function do_the_thing() {
+            lines = document.getElementById("textfield").value.trim().split("\n");
+            meanings = [];
+            readings = [];
+            buffer = "";
+            counter=0;
+            for (let i=1; i<lines.length;i++) {
+              if (counter == 0) {
+                // this is a kana line
+                buffer=lines[i].replaceAll('(','').replaceAll(')','');
+                counter = 1;
+              }
+              else if (counter == 1) {
+                // this is a senses line
+                was_duplicate = false;
+                for (let h=0;h<meanings.length;h++) {
+                  if (lines[i] == meanings[h]) {
+                    was_duplicate=true;
+                    readings[h] += "、" + buffer;
+                  }
+                }
+
+                if (!was_duplicate) {
+                  meanings[meanings.length] = lines[i];
+                  readings[readings.length] = buffer;
+                }
+                counter = 2;
+              }
+              else if (counter == 2) {
+                // this is a romaji line
+                counter = 0;
+              }
+            }
+            output_string = "";
+            for (let i=0;i<readings.length;i++) {
+              output_string += "<c>" + meanings[i] + "</c> (<c>" + readings[i] + "</c>), ";
+            }
+            document.getElementById("output").textContent = output_string.slice(0,-2);
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+          document.getElementById("textfield").addEventListener("input", () => setTimeout(do_the_thing(),500));
+          document.getElementById("output").addEventListener("focus", () => document.getElementById("output").select());
+          document.getElementById("textfield").addEventListener("focus", () => document.getElementById("textfield").select());
+          //document.getElementById("textfield").addEventListener("change
+
+        });
+    </script>
+  </head>
+  <body>
+    <textarea id="textfield" name="textfield"></textarea>
+    <textarea id="output" readonly>Paste into the left field, output will appear here</textarea>
+  </body>
+</html>
