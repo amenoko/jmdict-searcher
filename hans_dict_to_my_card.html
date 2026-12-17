@@ -71,7 +71,7 @@
             }
             output_string = "";
             for (let i=0;i<readings.length;i++) {
-              output_string += "<c>" + meanings[i] + "</c> (<c>" + readings[i] + "</c>), ";
+              output_string += "<c>" + meanings[i].trim() + "</c> (<c>" + readings[i].trim() + "</c>), ";
             }
             document.getElementById("output").textContent = output_string.slice(0,-2);
         }
