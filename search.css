@@ -64,7 +64,7 @@ body, #search_button,
 { font-size: 12px; }
 .k_ele_freq, .k_ele_other,
 .kanjidic2_joyo, .kanjidic2_hyougai, .kanjidic2_jinmeiyou,
-.re_inf, .re_restr, #perf
+.re_inf, .re_restr, #perf, #click_to_dismiss
 { font-size: 10px; }
 
 @media (max-width: 800px) {
@@ -452,7 +452,7 @@ input.keywordbox_x:hover {
     background-color: #00000000; /* because of input:hover earlier above */
 }
 
-#perf {
+#perf, #click_to_dismiss {
     color: var(--fg3);
     align-content:center;
     white-space: nowrap;
