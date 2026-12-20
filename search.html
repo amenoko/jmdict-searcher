@@ -139,13 +139,14 @@ async function keywordbox_init() {
         keywordbox_add(q, true);
         q_words_string += q + ", ";
     }
-    init_t1 = performance.now()
-    perf((init_t1 - init_t0).toString().split(".")[0] + " ms");
+
     if (q_words_string.slice(0,-2).length > 0) {
         await notification("URL keywords: " + q_words_string.slice(0,-2));
     }
     // we run searchexec() no matter if keywords or not, because it'll display greeting screen
     searchexec();
+    init_t1 = performance.now()
+    setInterval(() => perf((init_t1 - init_t0).toString().split(".")[0] + " ms"), 400);
 }
 
 // conversion table
@@ -227,6 +228,7 @@ function strip_hiragana(input_string) {
 }
 
 async function status_update(text) {
+    /*
     widget = document.getElementById("status");
     if (text == "") {
     widget.style.setProperty("display", "none");
@@ -234,8 +236,8 @@ async function status_update(text) {
     widget.innerHTML = text;
     widget.style.setProperty("display", "block");
     }
-    return new Promise(resolve => setTimeout(resolve, 0));
-
+    return new Promise(resolve => setTimeout(resolve, 0)); */
+    return 0;
 }
 
 async function focus(animate) {
@@ -584,6 +586,11 @@ async function searchXML(search_word, display_search_term_header) {
         console.log(e.target.textContent);
     });*/
 
+    /* row_container = results_container_column.createElement("div");
+    row_container.setAttribute("class", "row_container");
+    row_container.textContent = search_word;
+    results_container_column.body.appendChild(row_container); */
+
     // kanjidic2 query
     found_kanji=false;
     if (search_word.length < 10) {
@@ -612,13 +619,17 @@ async function searchXML(search_word, display_search_term_header) {
                 // joyo display
                 joyo_html_element = results_container_column.createElement("div");
                 joyo_html_element.setAttribute("class", "kanjidic2_joyo");
-                row_container.appendChild(joyo_html_element);
+
                 grade = character.misc.grade;
                 if (grade != null) {
-                    if (grade == 9) { joyo_html_element.textContent = "Jinmeiyō"; }
-                    else { joyo_html_element.textContent = "Jōyō"; }
-                    // append later, in case it helps with formatting
-                }
+                    if (grade == 9) {
+                        joyo_html_element.textContent = "Jinmeiyō";
+                    } else if (grade > 0 && grade != 9) {
+                        joyo_html_element.textContent = "Jōyō";
+                    } else {
+                        row_container.style.setProperty("background-color", "var(--bg2)");
+                    }
+                } else row_container.style.setProperty("background-color", "var(--bg2)");
 
                 // make one container for meanings and readings to allow them to line break
                 // and not take up extra space
@@ -663,7 +674,7 @@ async function searchXML(search_word, display_search_term_header) {
                     } else { console.log("searchXML(): " + kanji_literal + " has no readings?"); }
                 }
 
-                if (grade != null) { mr_container.appendChild(joyo_html_element); }
+                mr_container.appendChild(joyo_html_element);
 
 
                 // external links
@@ -1334,6 +1345,7 @@ async function searchXML(search_word, display_search_term_header) {
         header = results_container_column.createElement("div");
         header.setAttribute("class", "search_term_header");
         header.textContent = search_word;
+        add_clipboard_event(header);
         results_container_column.body.children[0].before(header);
     }
 
@@ -1713,12 +1725,13 @@ function notification(text, duration) {
     if (text != null) {
     document.getElementById("notification").textContent = text; }
     notify_container = document.getElementById("notification_container");
+    notify_ele = document.getElementById("notification");
 
     // if ticker is 250ms then 1s would be n_ticker = 4
     if (duration != null) { n_ticker = duration; }
     else { n_ticker = 8; }
     if (text == "help") {
-        document.getElementById("notification").innerHTML = '\
+        notify_ele.innerHTML = '\
         <span style="text-align:left;">Help<ul>\
         <li>Clipboard functionality works better in Chrome/Chromium than Firefox</li>\
         <li>Clicking a block of text copies it to clipboard</li>\
@@ -1733,10 +1746,11 @@ function notification(text, duration) {
         like most other sites)</li>\
         <li>Blue frequency tag essentially means "common" (see below)</li>\
         <li>Settings are not persistent</li>\
-        </ul></span>';
+        </ul></span><span id="perf">Click to dismiss this window</span>';
         n_ticker = 1000;
+        notify_ele.style.setProperty("font-family", "unset");
     } else if (text == "freq") {
-        document.getElementById("notification").innerHTML = '<span style="text-align:left;">Frequency info (source: JMdict.xml)<ul>\
+        notify_ele.innerHTML = '<span style="text-align:left;">Frequency info (source: JMdict.xml)<ul>\
         <li><div class="k_ele_freq">news1/2</div>: appears in the "wordfreq" file compiled by Alexandre Girardi from the Mainichi \
         Shimbun. (See the Monash ftp archive for a copy.) Words in the first 12,000 in that file are marked "news1" and words in the \
         second 12,000 are marked "news2".</li>\
@@ -1748,8 +1762,9 @@ function notification(text, duration) {
         <li><div class="k_ele_freq">nfxx</div>: this is an indicator of frequency-of-use ranking in the wordfreq file. "xx" is the number of \
         the set of 500 words in which the entry can be found, with "01" assigned to the first 500, "02" to the second, and so on. (The \
         entries with news1, ichi1, spec1, spec2 and gai1 values are marked with a "(P)" in the EDICT and EDICT2 files.)</li>\
-        </ul></span>';
+        </ul></span><span id="perf">Click to dismiss this window</span>';
         n_ticker = 1000;
+        notify_ele.style.setProperty("font-family", "unset");
     }
 
     notify_container.style.setProperty("transition", "none");
@@ -1771,6 +1786,7 @@ setInterval( () => {
         nc.style.setProperty("opacity","0");
         nc.style.setProperty("display", "none");
         n_ticker = 0;
+        notify_ele.style.setProperty("font-family", "BR Wakaisho, brw");
     }
 
     if(n_ticker > 0) { n_ticker--; }
@@ -1860,14 +1876,14 @@ function global_css_var(name, value, target_iframe) {
     </div>
     <div id="search_bar">
         <input type="submit" value="Paste (Add)" onClick="paste()" id="paste" disabled>
-        <input type="submit" value="Paste" onClick="clear_paste()" id="clear_paste" disabled>
+        <input type="submit" value="Paste (Replace)" onClick="clear_paste()" id="clear_paste" disabled>
         <div id="search_field_parent" class="search_field_parent_disabled">
             <input type="text" autocomplete="off" name="literal" id="search_field" disabled>
             <div id="perf"></div>
             <input type="submit" value=" " onClick="clear_input()" id="clear" disabled>
         </div>
         <input type="submit" value="Search" onClick="searchexec()" id="search_button" disabled>
-        <div id="status">Please wait...</div>
+        <!-- <div id="status">Please wait...</div> -->
         <div id="results_count"></div>
     </div>
     <script>
