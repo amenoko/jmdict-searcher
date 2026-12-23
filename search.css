@@ -348,7 +348,8 @@ input, #search_field_parent  {
     flex-grow:1;
     display:flex;
     flex-direction:row;
-    overflow:hidden;
+    overflow-y:hidden;
+    overflow-x:auto;
     /* animation: heartbeat 1s infinite; */
     box-shadow: none;
 }
@@ -361,8 +362,12 @@ input, #search_field_parent  {
 }
 #search_field {
     border:none !important;
-    min-width:0px;
+    min-width:100px;
     outline: none;
+    field-sizing: content;
+    width: auto;
+    flex: 0 0 auto;
+    flex-grow: 1;
 }
 #search_field:hover { background:none; }
 
@@ -424,8 +429,7 @@ input, #search_field_parent  {
     border:none;
     border-radius:4px;
     padding: 0px 0px 0px 5px;
-    margin: auto;
-    margin-left: 5px;
+    margin: auto 0px;
     display:flex;
     font-family: BR Wakaisho;
     height:fit-content;
