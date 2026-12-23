@@ -24,7 +24,11 @@ function keywordbox_add(search_word, disabled) {
         return;
     }
     box = document.createElement("div");
-    box.textContent = search_word.trim();
+    //separate text element for text contents so we can have separate
+    //click event listeners for text and x
+    box_text = document.createElement("span");
+    box_text.textContent = search_word.trim();
+    //box.textContent = search_word.trim();
     if (disabled == null) { disabled = false; }
     if (!disabled) { box.setAttribute("class", "keywordbox"); }
     else { box.setAttribute("class", "keywordbox grey"); }
@@ -38,8 +42,11 @@ function keywordbox_add(search_word, disabled) {
         xevent.target.parentElement.remove();
         update_search_label();
     });
-    console.log("keywordbox_add(): appending box with text \"" + box.textContent + "\"");
+    console.log("keywordbox_add(): appending box with text \"" + box_text.textContent + "\"");
+    box.appendChild(box_text);
     box.appendChild(x);
+
+    add_clipboard_event(box_text);
 
     console.log("keywordbox_add(): clearing search_field");
     document.getElementById("search_field").value = document.getElementById("search_field").value.slice(search_word.length).trim();
@@ -144,9 +151,9 @@ async function keywordbox_init() {
         await notification("URL keywords: " + q_words_string.slice(0,-2));
     }
     // we run searchexec() no matter if keywords or not, because it'll display greeting screen
-    searchexec();
+    await searchexec();
     init_t1 = performance.now()
-    setInterval(() => perf((init_t1 - init_t0).toString().split(".")[0] + " ms"), 400);
+    setTimeout(() => perf((init_t1 - init_t0).toString().split(".")[0] + " ms"), 0);
 }
 
 // conversion table
@@ -306,6 +313,7 @@ function clear_input() {
 }
 
 // dynamically display "home" to indicate clicking the button returns user to home page (greeting)
+// update: also hide x (clear search field) when there's nothing to clear
 function update_search_label() {
     search_button = document.getElementById("search_button");
     // if front page is visible always display "Search"
@@ -316,6 +324,11 @@ function update_search_label() {
             search_button.value = "Home";
         } else { search_button.value = "Search"; }
     }
+
+    if (document.getElementById("search_field").value != "" || document.getElementsByClassName("keywordbox").length > 0)
+    {
+        document.getElementById("clear").style.display = "block";
+    } else document.getElementById("clear").style.display = "none";
 }
 
 // used for determining whether to focus after a search
@@ -351,7 +364,7 @@ async function init_jmn() {
         const response = await fetch("jmnedict-all-3.6.2.json.gz");
         console.log("init(): response status: " + response.status);
         if (!response.ok) {
-            throw new Error("Response status: ${response.status}");
+            throw new Error("Response status: " + response.status);
         }
 
         const result = await response.arrayBuffer();
@@ -361,9 +374,8 @@ async function init_jmn() {
         console.log("init(): done (" + Date() + ")");
 
     } catch (error) {
-        await notification("Error loading JMnedict:" + error.message, 14);
+        await notification("Error loading JMnedict: " + error.message, 14);
         console.error(error.message);
-        ui_log("init(): error: " + error.message);
         return 2;
     }
 }
@@ -409,7 +421,7 @@ async function init() {
         const response = await fetch("kanjidic2.json.gz");
         console.log("init(): response status: " + response.status);
         if (!response.ok) {
-            throw new Error("Response status: ${response.status}");
+            throw new Error("Response status: " + response.status);
         }
 
         const result = await response.arrayBuffer();
@@ -419,7 +431,7 @@ async function init() {
         console.log("init(): done (" + Date() + ")");
 
     } catch (error) {
-        await notification("Error loading kanjidic:" + error.message, 4000);
+        await notification("Error loading kanjidic: " + error.message, 4000);
         console.error(error.message);
         return 2;
     }
@@ -475,22 +487,15 @@ if (window.matchMedia) {
 document.addEventListener('DOMContentLoaded', async function () {
     // if reload, disable input
     //window.onbeforeunload = disable_input();
-    console.log("DOMContentLoaded event: ");
+    console.log("DOMContentLoaded");
     url_query_params = new URLSearchParams(window.location.search);
     url_query_search_word = url_query_params.get('q');
     init_status = await init();
-    await keywordbox_init();
-    if(init_status == 1) {
+    if(init_status == 1 || init_status == 2) {
         status_update("Failed to load JMdict");
-        ui_log("init() returned 1: Failed to load JMdict");
+        return;
     }
-    else if (init_status == 2) {
-        status_update("Failed to load kanjidic2");
-        ui_log("init() returned 2: Failed to load kanjidic2");
-    } else {
-        ui_log("init() returned 0: success");
-    }
-
+    await keywordbox_init();
 
     greeting_iframe = document.getElementById("greeting_container");
     if (light_mode_enabled) {
@@ -534,6 +539,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 //iframe_counter = 0; // for self-identification
 
 // CORE LOGIC / SEARCHER
+// I just realized, this shouldn't be called XML anymore lol
 async function searchXML(search_word, display_search_term_header) {
     console.log("searchXML(): begin, search_word = " + search_word);
     results_container = document.getElementById("results_container");
@@ -575,6 +581,8 @@ async function searchXML(search_word, display_search_term_header) {
     // same with overflow
     results_container_column.body.style.setProperty("overflow-y", "scroll");
     if (light_mode_enabled) { light_mode(results_container_column); }
+    if(sticky_header) global_css_var("search_term_header_position", "sticky");
+    else global_css_var("search_term_header_position", "static");
 
     add_keydown_event(results_container_column);
 
@@ -763,13 +771,13 @@ async function searchXML(search_word, display_search_term_header) {
                         found=true;
                         //console.log("searchXML(): keb match: " + k_ele.keb);
                         if (k_ele.keb == search_word) {
-                            console.log("searchXML(): exact keb match: " + k_ele.keb);
+                            // console.log("searchXML(): exact keb match: " + k_ele.keb);
                             exact_keb_match=true;
                         }
                     }
                     if (!exact_keb_match && strip_hiragana(k_ele.keb) != "" && strip_hiragana(k_ele.keb) == strip_hiragana(search_word)) {
                             // hiragana-less match
-                            console.log("searchXML(): kanaless match: " + k_ele.keb);
+                            // console.log("searchXML(): kanaless match: " + k_ele.keb);
                             hiraganaless_match=true;
                             found=true;
                     }
@@ -835,7 +843,7 @@ async function searchXML(search_word, display_search_term_header) {
                                 else if ((" " + y + " ").includes(" " + search_word + " ")
                                     || (" " + y.replaceAll(/-/g,"") + " ").includes(" " + search_word.replaceAll(/-/g,"") + " ")) {
                                     if (priority < 1) { priority = 1; }
-                                    console.log("searchXML(): semi-exact eng match: \"" + search_word + "\" -> \"" + y + "\"");
+                                    // console.log("searchXML(): semi-exact eng match: \"" + search_word + "\" -> \"" + y + "\"");
                                     found=true; }
                                 else if (y.includes(search_word)) { found=true; }
                             }
@@ -857,7 +865,7 @@ async function searchXML(search_word, display_search_term_header) {
                                 else if ((" " + y + " ").includes(" " + search_word + " ")
                                     || (" " + y.replaceAll(/-/g,"") + " ").includes(" " + search_word.replaceAll(/-/g,"") + " ")) {
                                     if (priority < 1) { priority = 1; }
-                                    console.log("searchXML(): semi-exact eng match: \"" + search_word + "\" -> \"" + y + "\"");
+                                    //console.log("searchXML(): semi-exact eng match: \"" + search_word + "\" -> \"" + y + "\"");
                                     found=true; }
                                 else if (y.includes(search_word)) { found=true; }
                             }
@@ -1345,7 +1353,7 @@ async function searchXML(search_word, display_search_term_header) {
         header = results_container_column.createElement("div");
         header.setAttribute("class", "search_term_header");
         header.textContent = search_word;
-        add_clipboard_event(header);
+        header.addEventListener("click", () => toggle_sticky_header());
         results_container_column.body.children[0].before(header);
     }
 
@@ -1483,8 +1491,10 @@ async function searchexec(optional_string, pushstate) {
 
 // update perf display
 function perf(text) {
-    console.log("perf(): setting to \"" + text + "\"");
-    document.getElementById("perf").textContent = text;
+    p_ele = document.getElementById("perf");
+    p_ele.textContent = text;
+    p_ele.style.setProperty("display", "block");
+    setTimeout(() => p_ele.style.setProperty("display", "none"), 4000);
 }
 
 // PASTE LOGIC
@@ -1822,13 +1832,16 @@ function light_mode(add_to) {
         notification("Disabling light theme");
         document.getElementById("light_css").remove();
 
-        // iframes
-        iframes = document.getElementsByTagName("iframe");
-        if (iframes != null) {
-            for (let i=0;i<iframes.length;i++) {
-                iframes[i].contentWindow.document.getElementById("light_css").remove();
+        try {
+            // iframes
+            iframes = document.getElementsByTagName("iframe");
+            if (iframes != null) {
+                for (let i=0;i<iframes.length;i++) {
+                    iframes[i].contentWindow.document.getElementById("light_css").remove();
+                }
             }
         }
+        catch(e) { console.log("light_mode() error: " + e.message); }
 
         light_mode_enabled=false;
     } else {
@@ -1840,18 +1853,21 @@ function light_mode(add_to) {
         e.setAttribute("id", "light_css");
         document.head.appendChild(e);
 
-        // iframes
-        iframes = document.getElementsByTagName("iframe");
-        if (iframes != null) {
-            for (let i=0;i<iframes.length;i++) {
-                doc = iframes[i].contentWindow.document;
-                e = doc.createElement("link");
-                e.setAttribute("href", "light.css");
-                e.setAttribute("rel", "stylesheet");
-                e.setAttribute("id", "light_css");
-                doc.head.appendChild(e);
+        try {
+            // iframes
+            iframes = document.getElementsByTagName("iframe");
+            if (iframes != null) {
+                for (let i=0;i<iframes.length;i++) {
+                    doc = iframes[i].contentWindow.document;
+                    e = doc.createElement("link");
+                    e.setAttribute("href", "light.css");
+                    e.setAttribute("rel", "stylesheet");
+                    e.setAttribute("id", "light_css");
+                    doc.head.appendChild(e);
+                }
             }
         }
+        catch(e) { console.log("light_mode() error: " + e.message); }
 
         light_mode_enabled=true;
     }
@@ -1864,8 +1880,23 @@ function global_css_var(name, value, target_iframe) {
     iframes = document.getElementsByTagName("iframe");
     if (iframes != null) {
         for (let i=0;i<iframes.length;i++) {
-            iframes[i].contentWindow.document.documentElement.style.setProperty("--" + name, value);
+            try { iframes[i].contentWindow.document.documentElement.style.setProperty("--" + name, value); }
+            catch(e) { console.log("global_css_var() error: " + e.message); }
         }
+    }
+}
+
+// based on above light theme thing
+sticky_header=true;
+function toggle_sticky_header() {
+    if (sticky_header) {
+        global_css_var("search_term_header_position", "static");
+        sticky_header=false;
+        notification("Disabling sticky header");
+    } else {
+        global_css_var("search_term_header_position", "sticky");
+        sticky_header=true;
+        notification("Enabling sticky header");
     }
 }
         </script>

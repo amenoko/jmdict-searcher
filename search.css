@@ -15,6 +15,7 @@
     --fgh: white; /* highlight (for button text) */
     --gradient: linear-gradient(90deg, rgba(28,28,31,1) 0%, rgba(68,68,73,1) 50%, rgba(28,28,31,1) 100%);
     --mobile-offset: 0px;
+    --search_term_header_position: sticky;
     scrollbar-width:none; /* manually make scrollbars visible in iframes via js */
     scrollbar-color: var(--fg3) #00000000;
 }
@@ -50,7 +51,7 @@ body, #search_button,
 #search_field, .reb_white, .keywordbox
 { font-size: 18px; }
 #clear_paste, #paste
-{ font-size: 12px; }
+{ font-size: 11px; }
 #clear
 { font-size: 14px; }
 #status, #results_count
@@ -68,10 +69,10 @@ body, #search_button,
 { font-size: 10px; }
 
 @media (max-width: 800px) {
-    #search_field
-    { font-size: 24px; }
+    /* #search_field, .keywordbox
+    { font-size: 22px; } */
     #clear_paste, #paste
-    { font-size: 12px; }
+    { font-size: 11px; }
     #greeting_inner
     { font-size: 12px; }
 }
@@ -90,14 +91,14 @@ body, #search_button,
     { margin: 5px; }
 .results_container_column:not(.results_container_column:first-child)
     { margin-top:6px; }
-.row_container, #greeting, .search_term_header
+.row_container, #greeting, .search_term_header, #perf
     { padding: 6px; }
 #search_button, #light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button
     { padding: 6px;}
 #light_mode_button, #two_column_button, #names_search_button, #help_button, #freq_button
     { margin-bottom:6px; }
 /* for horizontal lists, margin-right */
-#search_field_parent, #status, #paste, #clear_paste, #results_count, #perf
+#search_field_parent, #status, #paste, #clear_paste, #results_count
     { margin-right: 6px; }
 .keb, .k_ele_freq:not(#greeting_inner > .k_ele_freq), .k_ele_other, .senses_german_lead:first-child
     { margin-right: 5px; }
@@ -111,6 +112,8 @@ body, #search_button,
 /* vertical lists margin-bottom */
 .senses_block_container
     { margin-bottom: 5px; }
+#paste, #clear_paste
+    { padding:0px 5px; }
 
 @media (max-width: 800px) {
     #search_bar
@@ -145,6 +148,7 @@ body, #search_button,
     border:1px solid;
     font-family: BR Wakaisho, brw;
     margin:auto;
+    max-width: 1000px;
 }
 
 @keyframes notif_fadeout {
@@ -160,6 +164,10 @@ body, #search_button,
     border-color: var(--accent);
     font-size:14px;
     /* background: linear-gradient(90deg, var(--bg1) 0%, color-mix(in srgb, var(--accent), var(--bg1) 91%) 50%, var(--bg1) 100%); */
+    position: var(--search_term_header_position);
+    background-color: var(--bg1);
+    width:100%;
+    top:0px;
 }
 
 #greeting_container {
@@ -351,7 +359,6 @@ input, #search_field_parent  {
     animation:none !important;
     box-shadow:none;
 }
-#clear { opacity: 0; }
 #search_field {
     border:none !important;
     min-width:0px;
@@ -374,6 +381,7 @@ input, #search_field_parent  {
     background-position: center;
     padding-right: 24px;
     opacity: 0.5;
+    display:none;
 }
 
 #results_count, #status {
@@ -452,11 +460,23 @@ input.keywordbox_x:hover {
     background-color: #00000000; /* because of input:hover earlier above */
 }
 
-#perf, #click_to_dismiss {
+#click_to_dismiss {
     color: var(--fg3);
     align-content:center;
     white-space: nowrap;
     /* z-index: -1; */
+}
+
+#perf {
+    position: fixed;
+    bottom: 0px;
+    right: 0px;
+    color: var(--accent);
+    border-style: solid none none solid;
+    border-width: 1px;
+    background-color: var(--bg1);
+    border-radius: 5px 0px 0px 0px;
+    display:none;
 }
 
 .grey { color:var(--fg2); border-color:var(--fg2); }
@@ -465,6 +485,7 @@ input.keywordbox_x:hover {
 .results_container_column_inside {
     transition: box-shadow 0.4s;
     box-shadow: 0px 0px 0px 0px #00000000 inset;
+    height:auto;
 }
 
 .inset_shadow {
@@ -477,7 +498,10 @@ input.keywordbox_x:hover {
     .k_ele_container > br {display:none;}
     #search_bar {height:54px;}
     /* #search_field, #search_button { max-width:unset; } */
-    #search_button, #paste, #clear_paste { width: 190px; }
+    #search_button, #paste, #clear_paste {
+        width: 90px;
+        padding: 0px 3px;
+    }
     input:hover, #clear:hover, #search_field:hover { background-color:var(--bg1); }
     /*.kanjidic2_meanings, .kanjidic2_readings, .kanjidic2_joyo, .kanjidic2_hyougai
     { line-height: 16px; }*/
@@ -489,7 +513,7 @@ input.keywordbox_x:hover {
         background-color: var(--bg1);
         width: 100dvw;
         box-shadow: 0px 0px 15px 0px black;
-        height:54px;
+        height:45px;
         border-width: 1px;
     }
 
@@ -500,7 +524,7 @@ input.keywordbox_x:hover {
     }
     #results_container {
         padding:0px;
-        max-height: calc(100dvh - 60px);
+        max-height: calc(100dvh - 49px);
         margin:0px;
     }
 
@@ -518,12 +542,21 @@ input.keywordbox_x:hover {
     }
 
     #notification {
-        width:90dvw;
+        width: max-content;
         overflow: hidden;
+        max-width:90dvw;
     }
     #notification, #notification_container {
         max-height: calc(100dvh - 110px);
         padding-top:10px;
+    }
+
+    #perf {
+        bottom:unset;
+        top:0px;
+        border-style: none none solid solid;
+        border-radius: 0px 0px 0px 5px;
+        padding:3px;
     }
 }
 
