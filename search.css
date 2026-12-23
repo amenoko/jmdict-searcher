@@ -120,7 +120,7 @@ body, #search_button,
         { padding: 4px 0px 4px 0px; }
     #search_field_parent, #search_button, #status, #paste, #clear_paste, #results_count
         { margin-right:3px; }
-    #clear_paste
+    #paste
         { margin-left: 3px; }
     #search_field
         { padding: 0px 5px 0px 5px; }
