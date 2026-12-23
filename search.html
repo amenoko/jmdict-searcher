@@ -632,12 +632,21 @@ async function searchXML(search_word, display_search_term_header) {
                 if (grade != null) {
                     if (grade == 9) {
                         joyo_html_element.textContent = "Jinmeiyō";
+                        //joyo_html_element.style.setProperty("color", "var(--accent)");
+                        row_container.style.setProperty("background-color", "var(--bg2)");
                     } else if (grade > 0 && grade != 9) {
                         joyo_html_element.textContent = "Jōyō";
+                        //joyo_html_element.style.setProperty("color", "var(--accent)");
                     } else {
                         row_container.style.setProperty("background-color", "var(--bg2)");
+                        //joyo_html_element.textContent = "Hyōgai";
+                        //joyo_html_element.style.setProperty("color", "var(--fg2)");
                     }
-                } else row_container.style.setProperty("background-color", "var(--bg2)");
+                } else {
+                    row_container.style.setProperty("background-color", "var(--bg2)");
+                    //joyo_html_element.textContent = "Hyōgai";
+                    //joyo_html_element.style.setProperty("color", "var(--fg2)");
+                }
 
                 // make one container for meanings and readings to allow them to line break
                 // and not take up extra space
