@@ -363,7 +363,7 @@ input, #search_field_parent  {
 }
 #search_field {
     border:none !important;
-    min-width:70px;
+    min-width:20px;
     outline: none;
     field-sizing: content;
     width: auto;
