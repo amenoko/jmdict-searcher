@@ -341,6 +341,7 @@ input, #search_field_parent  {
 
 #search_button, #paste, #clear_paste {
     align-content:center;
+    width:90px;
     max-width:90px;
 }
 #search_field_parent {
@@ -362,7 +363,7 @@ input, #search_field_parent  {
 }
 #search_field {
     border:none !important;
-    min-width:100px;
+    min-width:70px;
     outline: none;
     field-sizing: content;
     width: auto;
@@ -503,8 +504,9 @@ input.keywordbox_x:hover {
     #search_bar {height:54px;}
     /* #search_field, #search_button { max-width:unset; } */
     #search_button, #paste, #clear_paste {
-        width: 90px;
         padding: 0px 3px;
+        width: 70px;
+        max-width: 70px;
     }
     input:hover, #clear:hover, #search_field:hover { background-color:var(--bg1); }
     /*.kanjidic2_meanings, .kanjidic2_readings, .kanjidic2_joyo, .kanjidic2_hyougai
@@ -519,6 +521,10 @@ input.keywordbox_x:hover {
         box-shadow: 0px 0px 15px 0px black;
         height:45px;
         border-width: 1px;
+    }
+
+    #search_field {
+        margin:0px;
     }
 
 
