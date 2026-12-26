@@ -353,6 +353,7 @@ input, #search_field_parent  {
     overflow-x:auto;
     /* animation: heartbeat 1s infinite; */
     box-shadow: none;
+    scrollbar-width:thin;
 }
 
 #search_field:disabled, .search_field_parent_disabled, #search_button:disabled, #paste:disabled, #clear_paste:disabled {
@@ -369,6 +370,7 @@ input, #search_field_parent  {
     width: auto;
     flex: 0 0 auto;
     flex-grow: 1;
+    max-width: 95%; /* makes sure scrollbar stays hidden after clearing */
 }
 #search_field:hover { background:none; }
 
